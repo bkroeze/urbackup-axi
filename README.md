@@ -8,16 +8,22 @@ Default server:
 backup.barnlab.dev
 ```
 
-During development, run commands with:
+During development with the `uv` toolchain, run commands with:
 
 ```bash
-PYTHONPATH=src python3 -m urbackup_axi doctor
+uv run -m urbackup_axi doctor
 ```
 
-Install locally with:
+Install with:
 
 ```bash
-python3 -m pip install -e .
+uv tool install .
+```
+
+If you publish this package, users can install by name:
+
+```bash
+uv tool install urbackup-axi
 ```
 
 Then run:
@@ -26,26 +32,32 @@ Then run:
 urbackup-axi doctor
 ```
 
+You can also run directly from the source tree with `uv run`:
+
+```bash
+uv run urbackup-axi doctor
+```
+
 ## Examples
 
 Inspect the local client:
 
 ```bash
-PYTHONPATH=src python3 -m urbackup_axi client status
-PYTHONPATH=src python3 -m urbackup_axi client backupdirs list
+uv run -m urbackup_axi client status
+uv run -m urbackup_axi client backupdirs list
 ```
 
 Preview a mutation:
 
 ```bash
-PYTHONPATH=src python3 -m urbackup_axi client backupdirs add /home --name home --dry-run
-PYTHONPATH=src python3 -m urbackup_axi client backup start --type incremental --non-blocking --dry-run
+uv run -m urbackup_axi client backupdirs add /home --name home --dry-run
+uv run -m urbackup_axi client backup start --type incremental --non-blocking --dry-run
 ```
 
 Check server API configuration:
 
 ```bash
-PYTHONPATH=src python3 -m urbackup_axi server status
+uv run -m urbackup_axi server status
 ```
 
 ## Configuration
@@ -59,4 +71,3 @@ URBACKUP_AXI_CLIENT_PASSWORD_FILE
 ```
 
 Use password files or environment variables. Do not pass secrets as command-line arguments.
-

@@ -1,17 +1,17 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "urbackup-axi"
 version = "0.1.0"
 description = "Agent-facing CLI for UrBackup client and server operations"
-requires-python = ">=3.11"
+readme = "README.md"
 dependencies = []
+requires-python = ">=3.11"
 
 [project.scripts]
 urbackup-axi = "urbackup_axi.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
