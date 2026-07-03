@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+src/urbackup_axi/__init__.py
+src/urbackup_axi/__main__.py
+src/urbackup_axi/cli.py
+src/urbackup_axi/clientctl.py
+src/urbackup_axi/config.py
+src/urbackup_axi/server_api.py
+src/urbackup_axi.egg-info/PKG-INFO
+src/urbackup_axi.egg-info/SOURCES.txt
+src/urbackup_axi.egg-info/dependency_links.txt
+src/urbackup_axi.egg-info/entry_points.txt
+src/urbackup_axi.egg-info/top_level.txt

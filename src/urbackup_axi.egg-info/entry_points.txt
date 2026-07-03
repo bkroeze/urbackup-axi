@@ -1,0 +1,2 @@
+[console_scripts]
+urbackup-axi = urbackup_axi.cli:main

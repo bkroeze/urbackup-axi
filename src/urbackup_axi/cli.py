@@ -88,8 +88,9 @@ def build_parser() -> argparse.ArgumentParser:
     server_status = server_sub.add_parser("status", help="Check server API configuration")
     server_status.set_defaults(func=cmd_server_status)
 
-    clients = server_sub.add_parser("clients", help="Server client operations")
-    clients_sub = clients.add_subparsers(dest="server_clients_command", required=True)
+    clients = server_sub.add_parser("clients", help="List server clients")
+    clients.set_defaults(func=cmd_server_clients_list)
+    clients_sub = clients.add_subparsers(dest="server_clients_command")
     clients_list = clients_sub.add_parser("list", help="List server clients")
     clients_list.set_defaults(func=cmd_server_clients_list)
 

@@ -54,10 +54,11 @@ uv run -m urbackup_axi client backupdirs add /home --name home --dry-run
 uv run -m urbackup_axi client backup start --type incremental --non-blocking --dry-run
 ```
 
-Check server API configuration:
+Check server API configuration and clients:
 
 ```bash
 uv run -m urbackup_axi server status
+uv run -m urbackup_axi server clients
 ```
 
 ## Configuration
@@ -70,4 +71,4 @@ URBACKUP_AXI_PASSWORD_FILE
 URBACKUP_AXI_CLIENT_PASSWORD_FILE
 ```
 
-Use password files or environment variables. Do not pass secrets as command-line arguments.
+Set these in the process environment or in a `.env` file in the current working directory. Process environment values override `.env` values. Use password files or environment variables. Do not pass secrets as command-line arguments.
