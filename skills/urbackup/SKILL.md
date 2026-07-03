@@ -1,0 +1,110 @@
+---
+name: urbackup
+description: Inspect and configure Barnlab UrBackup clients and server backups through the local urbackup-axi CLI.
+---
+
+# UrBackup Barnlab Skill
+
+Use this skill when the user asks to inspect, set up, or operate UrBackup backups for Barnlab systems.
+
+## Default Target
+
+The default UrBackup server is:
+
+```text
+backup.barnlab.dev
+```
+
+The CLI default API URL is:
+
+```text
+https://backup.barnlab.dev/x
+```
+
+Override it with `URBACKUP_AXI_SERVER_URL` if the server uses a different scheme or port.
+
+## Primary Tool
+
+Use the local AXI-style CLI:
+
+```bash
+python -m urbackup_axi doctor
+```
+
+When installed as a package, use:
+
+```bash
+urbackup-axi doctor
+```
+
+## Safety Rules
+
+- Inspect before mutating.
+- Use `--dry-run` before adding/removing backup directories or starting backups unless the user explicitly asked for immediate action.
+- Never print passwords, auth keys, or password file contents.
+- Prefer password files or environment variables over command-line secrets.
+- Do not run restore or destructive retention operations without explicit user confirmation.
+
+## Common Commands
+
+Check local readiness:
+
+```bash
+python -m urbackup_axi doctor
+```
+
+Show local client status:
+
+```bash
+python -m urbackup_axi client status
+```
+
+List local backup directories:
+
+```bash
+python -m urbackup_axi client backupdirs list
+```
+
+List local backup directories as raw JSON:
+
+```bash
+python -m urbackup_axi client backupdirs list --raw
+```
+
+Preview adding a backup directory:
+
+```bash
+python -m urbackup_axi client backupdirs add /home --name home --dry-run
+```
+
+Add a backup directory:
+
+```bash
+python -m urbackup_axi client backupdirs add /home --name home
+```
+
+Preview starting an incremental backup:
+
+```bash
+python -m urbackup_axi client backup start --type incremental --dry-run
+```
+
+Check server API configuration:
+
+```bash
+python -m urbackup_axi server status
+```
+
+## Configuration
+
+The CLI reads:
+
+```text
+URBACKUP_AXI_SERVER_URL
+URBACKUP_AXI_USERNAME
+URBACKUP_AXI_PASSWORD
+URBACKUP_AXI_PASSWORD_FILE
+URBACKUP_AXI_CLIENT_PASSWORD_FILE
+```
+
+Use `URBACKUP_AXI_CLIENT_PASSWORD_FILE` for `urbackupclientctl --pw-file`.
