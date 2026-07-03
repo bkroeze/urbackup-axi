@@ -78,4 +78,11 @@ URBACKUP_AXI_PASSWORD_FILE
 URBACKUP_AXI_CLIENT_PASSWORD_FILE
 ```
 
-Set these in the process environment or in a `.env` file in the current working directory. Process environment values override `.env` values. Use password files or environment variables. Do not pass secrets as command-line arguments.
+Set these in the process environment. Use password files or environment variables. Do not pass secrets as command-line arguments.
+
+For local development, `just` recipes load `.env` explicitly before running the app:
+
+```bash
+just server status
+just server clients
+```

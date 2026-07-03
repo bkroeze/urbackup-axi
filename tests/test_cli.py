@@ -23,11 +23,11 @@ def clear_urbackup_env(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
-def write_server_credentials(path):
+def write_conflicting_dotenv(path):
     path.joinpath(".env").write_text(
         "\n".join(
             (
-                "URBACKUP_AXI_SERVER_URL=https://backup.example/x",
+                "URBACKUP_AXI_SERVER_URL=https://dotenv.example/x",
                 "URBACKUP_AXI_USERNAME=dotenv-user",
                 "URBACKUP_AXI_PASSWORD=dotenv-password",
             )
@@ -36,11 +36,18 @@ def write_server_credentials(path):
     )
 
 
+def set_server_credentials(monkeypatch):
+    monkeypatch.setenv("URBACKUP_AXI_SERVER_URL", "https://backup.example/x")
+    monkeypatch.setenv("URBACKUP_AXI_USERNAME", "env-user")
+    monkeypatch.setenv("URBACKUP_AXI_PASSWORD", "env-password")
+
+
 @pytest.mark.parametrize("argv", (["server", "clients"], ["server", "clients", "list"]))
 def test_server_clients_list_variants_emit_status_response_json(tmp_path, monkeypatch, capsys, argv):
     clear_urbackup_env(monkeypatch)
     monkeypatch.chdir(tmp_path)
-    write_server_credentials(tmp_path)
+    write_conflicting_dotenv(tmp_path)
+    set_server_credentials(monkeypatch)
     status_response = {
         "clients": [
             {"id": 7, "name": "alpha", "online": True},
@@ -70,19 +77,11 @@ def test_server_clients_list_variants_emit_status_response_json(tmp_path, monkey
     assert json.loads(captured.out) == status_response
 
 
-def test_server_status_reports_dotenv_configuration(tmp_path, monkeypatch, capsys):
+def test_server_status_reports_environment_configuration(tmp_path, monkeypatch, capsys):
     clear_urbackup_env(monkeypatch)
     monkeypatch.chdir(tmp_path)
-    tmp_path.joinpath(".env").write_text(
-        "\n".join(
-            (
-                "URBACKUP_AXI_SERVER_URL=https://backup.example/x",
-                "URBACKUP_AXI_USERNAME=dotenv-user",
-                "URBACKUP_AXI_PASSWORD=dotenv-password",
-            )
-        ),
-        encoding="utf-8",
-    )
+    write_conflicting_dotenv(tmp_path)
+    set_server_credentials(monkeypatch)
 
     exit_code = main(["server", "status"])
 
