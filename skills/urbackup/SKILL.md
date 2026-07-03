@@ -21,7 +21,9 @@ The CLI default API URL is:
 https://backup.barnlab.dev/x
 ```
 
-Override it with `URBACKUP_AXI_SERVER_URL` if the server uses a different scheme or port.
+Override it with `URBACKUP_AXI_SERVER_URL` if the server uses a different scheme,
+port, or path. If the value points at a server root, the CLI appends `/x` for
+server API calls.
 
 ## Primary Tool
 
@@ -95,9 +97,16 @@ Check server API configuration:
 python -m urbackup_axi server status
 ```
 
+List server clients:
+
+```bash
+python -m urbackup_axi server clients
+python -m urbackup_axi server clients list
+```
+
 ## Configuration
 
-The CLI reads:
+The CLI reads process environment variables:
 
 ```text
 URBACKUP_AXI_SERVER_URL
@@ -108,3 +117,4 @@ URBACKUP_AXI_CLIENT_PASSWORD_FILE
 ```
 
 Use `URBACKUP_AXI_CLIENT_PASSWORD_FILE` for `urbackupclientctl --pw-file`.
+Use `just` recipes during local development when `.env` loading is desired.

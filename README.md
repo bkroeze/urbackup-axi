@@ -8,6 +8,10 @@ Default server:
 backup.barnlab.dev
 ```
 
+The default API URL is `https://backup.barnlab.dev/x`; if `URBACKUP_AXI_SERVER_URL`
+points at a server root such as `https://backup.barnlab.dev`, server API commands
+append `/x` automatically.
+
 During development with the `uv` toolchain, run commands with:
 
 ```bash
@@ -76,6 +80,10 @@ Set these in the process environment. Use password files or environment variable
 For local development, `just` recipes load `.env` explicitly before running the app:
 
 ```bash
+just doctor
+just client status
 just server status
 just server clients
+just test
+just check
 ```
