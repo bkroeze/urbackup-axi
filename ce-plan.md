@@ -45,6 +45,7 @@ urbackup-axi client backupdirs add PATH [--name NAME] [--optional] [--one-filesy
 urbackup-axi client backupdirs remove PATH_OR_NAME [--dry-run]
 urbackup-axi client backup start --type incremental|full [--non-blocking] [--dry-run]
 urbackup-axi server status
+urbackup-axi server clients
 urbackup-axi server clients list
 ```
 
@@ -63,6 +64,9 @@ Environment overrides:
 - `URBACKUP_AXI_PASSWORD_FILE`
 - `URBACKUP_AXI_CLIENT_PASSWORD_FILE`
 
+Configuration is read from the process environment. Local `just` recipes load
+`.env` explicitly for development commands.
+
 ## Implementation Phases
 
 ### Phase 1: Local Client AXI
@@ -77,8 +81,9 @@ Environment overrides:
 
 - Add a small HTTP client module.
 - Read credentials from environment or password file.
-- Implement unauthenticated/credential validation scaffolding.
-- Leave authenticated server operations explicit and documented until credentials are available.
+- Implement authenticated POST requests using the UrBackup salt/login/session flow.
+- Support non-mutating server client listing through the server `status` action.
+- Accept either the web API path or the server root in `URBACKUP_AXI_SERVER_URL`.
 
 ### Phase 3: Agent Skill
 
@@ -93,10 +98,8 @@ Environment overrides:
 - Run dry-run mutation checks.
 - Run non-mutating client list/status commands where the local client allows it.
 
-## Open Questions
+## Remaining Open Questions
 
-- Is the UrBackup server web interface available at `https://backup.barnlab.dev/x`, `http://backup.barnlab.dev:55414/x`, or another URL?
-- Should server API credentials be provided through a password file, environment variables, or an OS secret store?
 - Which backup directories should be standard across nodes?
 
 ## Current Local Findings

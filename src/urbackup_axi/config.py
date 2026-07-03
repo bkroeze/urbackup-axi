@@ -30,9 +30,8 @@ def load_config() -> Config:
         password = _read_password_file(os.environ.get("URBACKUP_AXI_PASSWORD_FILE"))
 
     return Config(
-        server_url=os.environ.get("URBACKUP_AXI_SERVER_URL", DEFAULT_SERVER_URL),
+        server_url=os.environ.get("URBACKUP_AXI_SERVER_URL", DEFAULT_SERVER_URL) or DEFAULT_SERVER_URL,
         username=os.environ.get("URBACKUP_AXI_USERNAME"),
         password=password,
         client_password_file=os.environ.get("URBACKUP_AXI_CLIENT_PASSWORD_FILE"),
     )
-

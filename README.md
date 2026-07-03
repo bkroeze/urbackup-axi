@@ -8,6 +8,10 @@ Default server:
 backup.barnlab.dev
 ```
 
+The default API URL is `https://backup.barnlab.dev/x`; if `URBACKUP_AXI_SERVER_URL`
+points at a server root such as `https://backup.barnlab.dev`, server API commands
+append `/x` automatically.
+
 During development with the `uv` toolchain, run commands with:
 
 ```bash
@@ -54,10 +58,11 @@ uv run -m urbackup_axi client backupdirs add /home --name home --dry-run
 uv run -m urbackup_axi client backup start --type incremental --non-blocking --dry-run
 ```
 
-Check server API configuration:
+Check server API configuration and clients:
 
 ```bash
 uv run -m urbackup_axi server status
+uv run -m urbackup_axi server clients
 ```
 
 ## Configuration
@@ -70,4 +75,15 @@ URBACKUP_AXI_PASSWORD_FILE
 URBACKUP_AXI_CLIENT_PASSWORD_FILE
 ```
 
-Use password files or environment variables. Do not pass secrets as command-line arguments.
+Set these in the process environment. Use password files or environment variables. Do not pass secrets as command-line arguments.
+
+For local development, `just` recipes load `.env` explicitly before running the app:
+
+```bash
+just doctor
+just client status
+just server status
+just server clients
+just test
+just check
+```
