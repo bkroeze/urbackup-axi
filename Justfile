@@ -3,6 +3,9 @@ set dotenv-load := true
 default:
     @just --list
 
+docs:
+  codewiki generate --github-pages
+
 doctor *args:
     uv run -m urbackup_axi doctor {{args}}
 
