@@ -52,9 +52,9 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::load_config",
+      "src/urbackup_axi/clientctl.py::binary_path",
       "src/urbackup_axi/clientctl.py::run_clientctl",
-      "src/urbackup_axi/clientctl.py::binary_path"
+      "src/urbackup_axi/config.py::load_config"
     ],
     "source_code": "def cmd_doctor(_args: argparse.Namespace) -> int:\n    cfg = load_config()\n    checks = []\n\n    clientctl = binary_path()\n    if clientctl:\n        result = run_clientctl([\"--version\"], password_file=cfg.client_password_file)\n        clientctl_ok = True\n        version_text = (result.stdout or result.stderr).strip()\n        version = version_text.splitlines()[0] if version_text else clientctl\n    else:\n        clientctl_ok = False\n        version = \"not found\"\n\n    checks.append({\"name\": \"urbackupclientctl\", \"ok\": clientctl_ok, \"detail\": version})\n    checks.append({\"name\": \"server_url\", \"ok\": bool(cfg.server_url), \"detail\": cfg.server_url})\n    checks.append({\"name\": \"server_credentials\", \"ok\": bool(cfg.username and cfg.password), \"detail\": \"configured\" if cfg.username and cfg.password else \"not configured\"})\n\n    print(json.dumps({\"ok\": all(item[\"ok\"] for item in checks[:2]), \"checks\": checks}, indent=2))\n    return 0 if all(item[\"ok\"] for item in checks[:2]) else 1",
     "start_line": 100,
@@ -79,8 +79,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/cli.py::emit_result",
       "src/urbackup_axi/config.py::load_config",
+      "src/urbackup_axi/cli.py::emit_result",
       "src/urbackup_axi/clientctl.py::run_clientctl"
     ],
     "source_code": "def cmd_client_status(_args: argparse.Namespace) -> int:\n    cfg = load_config()\n    return emit_result(run_clientctl([\"status\"], password_file=cfg.client_password_file))",
@@ -106,8 +106,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/cli.py::emit_result",
       "src/urbackup_axi/config.py::load_config",
+      "src/urbackup_axi/cli.py::emit_result",
       "src/urbackup_axi/clientctl.py::run_clientctl"
     ],
     "source_code": "def cmd_backupdirs_list(args: argparse.Namespace) -> int:\n    cfg = load_config()\n    cmd = [\"list-backupdirs\"]\n    if args.raw:\n        cmd.append(\"--raw\")\n    return emit_result(run_clientctl(cmd, password_file=cfg.client_password_file))",
@@ -133,8 +133,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::load_config",
-      "src/urbackup_axi/cli.py::maybe_run"
+      "src/urbackup_axi/cli.py::maybe_run",
+      "src/urbackup_axi/config.py::load_config"
     ],
     "source_code": "def cmd_backupdirs_add(args: argparse.Namespace) -> int:\n    cfg = load_config()\n    cmd = [\"add-backupdir\", \"--path\", args.path]\n    if args.name:\n        cmd.extend([\"--name\", args.name])\n    if args.optional:\n        cmd.append(\"--optional\")\n    if args.one_filesystem:\n        cmd.append(\"--one-filesystem\")\n    if args.require_snapshot:\n        cmd.append(\"--require-snapshot\")\n    return maybe_run(cmd, args.dry_run, cfg.client_password_file)",
     "start_line": 135,
@@ -159,8 +159,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::load_config",
-      "src/urbackup_axi/cli.py::maybe_run"
+      "src/urbackup_axi/cli.py::maybe_run",
+      "src/urbackup_axi/config.py::load_config"
     ],
     "source_code": "def cmd_backupdirs_remove(args: argparse.Namespace) -> int:\n    cfg = load_config()\n    selector = \"--name\" if args.name else \"--path\"\n    cmd = [\"remove-backupdir\", selector, args.path_or_name]\n    return maybe_run(cmd, args.dry_run, cfg.client_password_file)",
     "start_line": 149,
@@ -185,8 +185,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::load_config",
-      "src/urbackup_axi/cli.py::maybe_run"
+      "src/urbackup_axi/cli.py::maybe_run",
+      "src/urbackup_axi/config.py::load_config"
     ],
     "source_code": "def cmd_client_backup_start(args: argparse.Namespace) -> int:\n    cfg = load_config()\n    cmd = [\"start\", BACKUP_TYPES[args.type]]\n    if args.non_blocking:\n        cmd.append(\"--non-blocking\")\n    return maybe_run(cmd, args.dry_run, cfg.client_password_file)",
     "start_line": 156,
@@ -211,9 +211,9 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::load_config",
+      "src/urbackup_axi/server_api.py::ServerApi.credentials_available",
       "src/urbackup_axi/server_api.py::ServerApi",
-      "src/urbackup_axi/server_api.py::ServerApi.credentials_available"
+      "src/urbackup_axi/config.py::load_config"
     ],
     "source_code": "def cmd_server_status(_args: argparse.Namespace) -> int:\n    cfg = load_config()\n    api = ServerApi(cfg.server_url, cfg.username, cfg.password)\n    print(json.dumps({\n        \"server_url\": cfg.server_url,\n        \"credentials_configured\": api.credentials_available(),\n        \"note\": \"Authenticated server actions will be enabled after validating the UrBackup API endpoint and credentials.\",\n    }, indent=2))\n    return 0",
     "start_line": 164,
@@ -238,10 +238,10 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::load_config",
-      "src/urbackup_axi/server_api.py::ServerApi",
       "src/urbackup_axi/server_api.py::ServerApi.credentials_available",
-      "src/urbackup_axi/server_api.py::ServerApi.get"
+      "src/urbackup_axi/server_api.py::ServerApi.get",
+      "src/urbackup_axi/server_api.py::ServerApi",
+      "src/urbackup_axi/config.py::load_config"
     ],
     "source_code": "def cmd_server_clients_list(_args: argparse.Namespace) -> int:\n    cfg = load_config()\n    api = ServerApi(cfg.server_url, cfg.username, cfg.password)\n    if not api.credentials_available():\n        print(\"error: set URBACKUP_AXI_USERNAME and URBACKUP_AXI_PASSWORD or URBACKUP_AXI_PASSWORD_FILE\", file=sys.stderr)\n        return 2\n    data = api.get(\"status\")\n    print(json.dumps(data, indent=2, sort_keys=True))\n    return 0",
     "start_line": 175,
@@ -266,8 +266,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/cli.py",
     "relative_path": "src/urbackup_axi/cli.py",
     "depends_on": [
-      "src/urbackup_axi/cli.py::emit_result",
       "src/urbackup_axi/clientctl.py::format_command",
+      "src/urbackup_axi/cli.py::emit_result",
       "src/urbackup_axi/clientctl.py::run_clientctl"
     ],
     "source_code": "def maybe_run(cmd: list[str], dry_run: bool, password_file: str | None) -> int:\n    if dry_run:\n        full = [\"urbackupclientctl\", *cmd]\n        if password_file:\n            full.extend([\"--pw-file\", password_file])\n        print(json.dumps({\"dry_run\": True, \"command\": format_command(full)}, indent=2))\n        return 0\n    return emit_result(run_clientctl(cmd, password_file=password_file))",
@@ -383,8 +383,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/clientctl.py",
     "relative_path": "src/urbackup_axi/clientctl.py",
     "depends_on": [
-      "src/urbackup_axi/clientctl.py::binary_path",
       "src/urbackup_axi/clientctl.py::CommandResult",
+      "src/urbackup_axi/clientctl.py::binary_path",
       "src/urbackup_axi/clientctl.py::ClientCtlError"
     ],
     "source_code": "def run_clientctl(args: list[str], *, password_file: str | None = None) -> CommandResult:\n    binary = binary_path()\n    if not binary:\n        raise ClientCtlError(\"urbackupclientctl was not found on PATH\")\n\n    cmd = [binary, *args]\n    if password_file:\n        cmd.extend([\"--pw-file\", password_file])\n\n    completed = subprocess.run(\n        cmd,\n        check=False,\n        text=True,\n        stdout=subprocess.PIPE,\n        stderr=subprocess.PIPE,\n    )\n    return CommandResult(\n        args=cmd,\n        returncode=completed.returncode,\n        stdout=completed.stdout,\n        stderr=completed.stderr,\n    )",
@@ -502,8 +502,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/config.py",
     "relative_path": "src/urbackup_axi/config.py",
     "depends_on": [
-      "src/urbackup_axi/config.py::_read_password_file",
       "src/urbackup_axi/config.py::Config",
+      "src/urbackup_axi/config.py::_read_password_file",
       "src/urbackup_axi/server_api.py::ServerApi.get"
     ],
     "source_code": "def load_config() -> Config:\n    password = os.environ.get(\"URBACKUP_AXI_PASSWORD\")\n    if password is None:\n        password = _read_password_file(os.environ.get(\"URBACKUP_AXI_PASSWORD_FILE\"))\n\n    return Config(\n        server_url=os.environ.get(\"URBACKUP_AXI_SERVER_URL\", DEFAULT_SERVER_URL) or DEFAULT_SERVER_URL,\n        username=os.environ.get(\"URBACKUP_AXI_USERNAME\"),\n        password=password,\n        client_password_file=os.environ.get(\"URBACKUP_AXI_CLIENT_PASSWORD_FILE\"),\n    )",
@@ -594,9 +594,9 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/server_api.py",
     "relative_path": "src/urbackup_axi/server_api.py",
     "depends_on": [
+      "src/urbackup_axi/server_api.py::ServerApi._request_json",
       "src/urbackup_axi/server_api.py::ServerApi._login",
-      "src/urbackup_axi/server_api.py::ServerApi.credentials_available",
-      "src/urbackup_axi/server_api.py::ServerApi._request_json"
+      "src/urbackup_axi/server_api.py::ServerApi.credentials_available"
     ],
     "source_code": "    def get(self, action: str, params: dict[str, str] | None = None) -> dict:\n        if self.credentials_available():\n            self._login()\n        return self._request_json(action, params or {})",
     "start_line": 28,
@@ -678,8 +678,8 @@
     "file_path": "/home/bruce/Projects/urbackup-axi/src/urbackup_axi/server_api.py",
     "relative_path": "src/urbackup_axi/server_api.py",
     "depends_on": [
-      "src/urbackup_axi/server_api.py::ServerApiError",
-      "src/urbackup_axi/server_api.py::ServerApi._action_url"
+      "src/urbackup_axi/server_api.py::ServerApi._action_url",
+      "src/urbackup_axi/server_api.py::ServerApiError"
     ],
     "source_code": "    def _request_json(self, action: str, params: dict[str, str], include_session: bool = True) -> dict:\n        request_params = dict(params)\n        if include_session and self._session:\n            request_params[\"ses\"] = self._session\n\n        req = request.Request(\n            self._action_url(action),\n            data=parse.urlencode(request_params).encode(),\n            headers={\n                \"Accept\": \"application/json\",\n                \"Content-Type\": \"application/x-www-form-urlencoded; charset=UTF-8\",\n            },\n            method=\"POST\",\n        )\n        try:\n            with request.urlopen(req, timeout=self.timeout) as response:\n                raw = response.read().decode(\"utf-8\")\n        except OSError as exc:\n            raise ServerApiError(str(exc)) from exc\n\n        try:\n            data = json.loads(raw)\n        except json.JSONDecodeError as exc:\n            raise ServerApiError(\n                f\"UrBackup server returned non-JSON for action {action!r}; check URBACKUP_AXI_SERVER_URL points to the web API endpoint\"\n            ) from exc\n        if not isinstance(data, dict):\n            raise ServerApiError(f\"UrBackup server returned unexpected JSON for action {action!r}\")\n        return data",
     "start_line": 79,
