@@ -37,17 +37,7 @@ Rationale:
 
 ## Initial Command Surface
 
-```text
-urbackup-axi doctor
-urbackup-axi client status
-urbackup-axi client backupdirs list [--raw]
-urbackup-axi client backupdirs add PATH [--name NAME] [--optional] [--one-filesystem] [--dry-run]
-urbackup-axi client backupdirs remove PATH_OR_NAME [--dry-run]
-urbackup-axi client backup start --type incremental|full [--non-blocking] [--dry-run]
-urbackup-axi server status
-urbackup-axi server clients
-urbackup-axi server clients list
-```
+The shipped command and output surface is documented in [README.md](README.md).
 
 ## Configuration
 
@@ -73,7 +63,7 @@ Configuration is read from the process environment. Local `just` recipes load
 
 - Scaffold a Python package with argparse commands.
 - Wrap `urbackupclientctl` safely with subprocess argument arrays.
-- Return readable plain text by default and JSON where the underlying command supports it.
+- Keep the shipped output contract documented in [README.md](README.md#output-formats).
 - Implement `doctor`, `client status`, `client backupdirs list`, `client backupdirs add`, `client backupdirs remove`, and `client backup start`.
 - Match the installed `urbackupclientctl start` surface, which accepts incremental/full and does not expose separate file/image flags on this host.
 

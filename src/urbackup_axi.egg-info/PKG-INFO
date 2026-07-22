@@ -73,6 +73,17 @@ uv run -m urbackup_axi server status
 uv run -m urbackup_axi server clients
 ```
 
+## Output formats
+
+Commands emit TOON by default for compact, structured AXI output. Use `--json`
+for JSON or `--human` for readable text and tables. Output flags work before or
+after the command:
+
+```bash
+uv run -m urbackup_axi --json server status
+uv run -m urbackup_axi server status --human
+```
+
 ## Configuration
 
 ```text

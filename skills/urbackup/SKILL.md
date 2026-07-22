@@ -49,9 +49,7 @@ urbackup-axi doctor
 
 ## Output Formats
 
-Commands emit TOON by default. Prefer the default for agent calls. Add `--json`
-when a consumer requires JSON, or `--human` when presenting output directly to
-a person. The format flag can appear before or after the command.
+Follow the authoritative [README output format guidance](../../README.md#output-formats).
 
 ## Common Commands
 
