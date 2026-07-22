@@ -47,6 +47,12 @@ urbackup-axi doctor
 - Prefer password files or environment variables over command-line secrets.
 - Do not run restore or destructive retention operations without explicit user confirmation.
 
+## Output Formats
+
+Commands emit TOON by default. Prefer the default for agent calls. Add `--json`
+when a consumer requires JSON, or `--human` when presenting output directly to
+a person. The format flag can appear before or after the command.
+
 ## Common Commands
 
 Check local readiness:
@@ -67,10 +73,10 @@ List local backup directories:
 python -m urbackup_axi client backupdirs list
 ```
 
-List local backup directories as raw JSON:
+List local backup directories as JSON:
 
 ```bash
-python -m urbackup_axi client backupdirs list --raw
+python -m urbackup_axi client backupdirs list --json
 ```
 
 Preview adding a backup directory:
@@ -91,7 +97,7 @@ Preview starting an incremental backup:
 python -m urbackup_axi client backup start --type incremental --dry-run
 ```
 
-Check server API configuration:
+Check active server health errors:
 
 ```bash
 python -m urbackup_axi server status

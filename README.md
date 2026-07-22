@@ -58,11 +58,22 @@ uv run -m urbackup_axi client backupdirs add /home --name home --dry-run
 uv run -m urbackup_axi client backup start --type incremental --non-blocking --dry-run
 ```
 
-Check server API configuration and clients:
+Check active server errors and list clients:
 
 ```bash
 uv run -m urbackup_axi server status
 uv run -m urbackup_axi server clients
+```
+
+## Output formats
+
+Commands emit TOON by default for compact, structured AXI output. Use `--json`
+for JSON or `--human` for readable text and tables. Output flags work before or
+after the command:
+
+```bash
+uv run -m urbackup_axi --json server status
+uv run -m urbackup_axi server status --human
 ```
 
 ## Configuration

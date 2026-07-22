@@ -10,4 +10,8 @@ src/urbackup_axi.egg-info/PKG-INFO
 src/urbackup_axi.egg-info/SOURCES.txt
 src/urbackup_axi.egg-info/dependency_links.txt
 src/urbackup_axi.egg-info/entry_points.txt
+src/urbackup_axi.egg-info/requires.txt
 src/urbackup_axi.egg-info/top_level.txt
+tests/test_cli.py
+tests/test_config.py
+tests/test_server_api.py
