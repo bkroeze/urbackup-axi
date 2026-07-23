@@ -1,6 +1,6 @@
 # urbackup-axi
 
-`urbackup-axi` is a Python 3.11+ command-line adapter for operating UrBackup from scripts and software agents. It presents a stable, structured interface over two different UrBackup control planes: the local `urbackupclientctl` executable and the remote UrBackup web API. The package has no third-party runtime dependencies.
+`urbackup-axi` is a Python 3.11+ command-line adapter for operating UrBackup from scripts and software agents. It presents a stable, structured interface over two different UrBackup control planes: the local `urbackupclientctl` executable and the remote UrBackup web API. It uses `python-toon` to provide compact structured output by default.
 
 The module is intentionally thin. Command parsing and output handling live in `cli.py`; immutable process configuration comes from `config.py`; local operations are delegated safely by `clientctl.py`; and remote operations use the authenticated HTTP client in `server_api.py`.
 
@@ -32,7 +32,7 @@ flowchart LR
     api -->|JSON| remote
     local --> cli
     remote --> cli
-    cli -->|text or JSON and exit code| actor
+    cli -->|TOON, JSON, or human output and exit code| actor
 ```
 
 ## Package architecture
@@ -57,6 +57,7 @@ flowchart TD
     serverapi --> urllib[stdlib: urllib.request / parse]
     serverapi --> crypto[stdlib: hashlib / binascii]
     serverapi --> json[stdlib: json]
+    cli --> toon[python-toon encoder]
 ```
 
 | Component | Responsibility | Inputs | Outputs / effects |
@@ -101,7 +102,7 @@ flowchart TD
 
 `clientctl.py` is the process boundary for local operations. `binary_path()` resolves `urbackupclientctl` through `PATH`. `run_clientctl()` raises `ClientCtlError` if it is unavailable, otherwise builds an argument vector and invokes it with `shell=False` behavior through `subprocess.run`. stdout and stderr are captured as text, and a nonzero child exit code is returned rather than raised.
 
-`CommandResult` is a frozen dataclass containing the exact executed argument vector, return code, stdout, and stderr. The CLI's `emit_result()` reproduces those streams and returns the child code, preserving the underlying tool's success or failure semantics.
+`CommandResult` is a frozen dataclass containing the exact executed argument vector, return code, stdout, and stderr. The CLI's `emit_result()` parses JSON results when possible and emits them in the selected output format while returning the child code. Non-JSON output is wrapped for structured formats and passed through unchanged in human mode. stderr is folded into structured output as an `error` or `warning`; human-mode stderr remains on stderr.
 
 Dry-run mutations do not call `run_clientctl()`. The CLI constructs the prospective command and uses `format_command()` to render it safely for human inspection. `_shell_quote()` is for display: it quotes empty or shell-sensitive arguments and escapes embedded single quotes. It is not used to execute commands.
 
@@ -118,18 +119,18 @@ sequenceDiagram
     G-->>C: Config
     alt dry-run mutation
         C->>C: format_command(argument vector)
-        C-->>U: JSON preview, exit 0
+        C-->>U: formatted command preview, exit 0
     else execute
         C->>A: run_clientctl(args, password_file)
         A->>A: resolve executable on PATH
         alt executable missing
             A-->>C: ClientCtlError
-            C-->>U: error on stderr, exit 2
+            C-->>U: formatted error, exit 2
         else executable found
             A->>P: subprocess.run(argument vector)
             P-->>A: stdout, stderr, return code
             A-->>C: CommandResult
-            C-->>U: forwarded streams and return code
+            C-->>U: selected output format and return code
         end
     end
 ```
@@ -181,14 +182,14 @@ This logic is protocol compatibility code, not a general password-storage design
 
 | Command | Backend | Operation |
 | --- | --- | --- |
-| `doctor` | Configuration and local adapter | Checks executable availability/version, server URL, and whether server credentials are configured |
-| `client status` | Local adapter | Runs `urbackupclientctl status` |
+| `doctor` | Configuration and local adapter | Checks executable availability/version, server URL, and whether server credentials are configured; emits TOON by default |
+| `client status` | Local adapter | Runs `urbackupclientctl status` and normalizes its result to the selected output format |
 | `client backup start` | Local adapter | Runs `start --incremental` or `start --full`, optionally non-blocking |
-| `client backupdirs list` | Local adapter | Runs `list-backupdirs`, optionally with `--raw` |
+| `client backupdirs list` | Local adapter | Runs `list-backupdirs --raw` for TOON/JSON output or the plain command for human output |
 | `client backupdirs add` | Local adapter | Builds `add-backupdir` with path and policy flags; supports dry-run |
 | `client backupdirs remove` | Local adapter | Builds `remove-backupdir` selecting by path or name; supports dry-run |
-| `server status` | Configuration only | Reports endpoint and credential presence without making a network request |
-| `server clients [list]` | Server adapter | Authenticates, requests the server `status` action, and prints the complete response as sorted JSON |
+| `server status` | Server adapter | Reports endpoint and credential presence; when credentials are available, requests `status` and reports active storage or database errors |
+| `server clients [list]` | Server adapter | Authenticates, requests the server `status` action, and emits the response in the selected output format |
 
 ```mermaid
 flowchart TD
@@ -198,10 +199,11 @@ flowchart TD
     config[Load Config]
     local[Build local argument vector]
     mutation{dry-run mutation?}
-    preview[Emit JSON command preview]
+    preview[Emit formatted command preview]
     execute[Execute urbackupclientctl]
     status{server status?}
-    report[Report configuration only]
+    healthcreds{credentials available?}
+    health[Fetch and summarize server health]
     creds{credentials available?}
     reject[Emit guidance, exit 2]
     fetch[Authenticate and request status]
@@ -214,7 +216,9 @@ flowchart TD
     mutation -->|yes| preview
     mutation -->|no| execute --> output
     family -->|server| config --> status
-    status -->|yes| report
+    status -->|yes| healthcreds
+    healthcreds -->|yes| health --> output
+    healthcreds -->|no| output
     status -->|no| creds
     creds -->|no| reject
     creds -->|yes| fetch --> output
@@ -225,6 +229,7 @@ flowchart TD
 - `Config` and `CommandResult` are immutable after construction. `ServerApi` is mutable only for its private login/session cache.
 - Each CLI invocation creates fresh configuration and API objects; session reuse therefore lasts for multiple `get()` calls on one object, not across processes.
 - Local execution never invokes a shell, reducing command-injection risk from paths and names.
+- TOON is the default output format. `--json` and `--human` may appear before or after a command because the output options are inherited by each parser level.
 - `ServerApi.get()` accepts only string-valued parameters by annotation and expects object-shaped JSON. New actions returning arrays require an explicit contract change.
 - To add a local operation, add parser/handler wiring in `cli.py`, build a list of arguments, and route execution through `run_clientctl()` or `maybe_run()`.
 - To add a remote operation, create `ServerApi` from `Config`, check whether the action requires credentials, call `get()`, and define how its JSON is presented.
@@ -232,7 +237,7 @@ flowchart TD
 
 ## Testing and maintenance
 
-The test suite verifies configuration precedence and the deliberate absence of implicit `.env` loading, both accepted spellings of the server clients command, server-status reporting, the login/session request sequence, challenge hashing, and actionable handling of non-JSON endpoints. Network tests replace `urllib.request.urlopen`; CLI tests replace `ServerApi`, so tests do not require a live UrBackup deployment.
+The test suite verifies configuration precedence and the deliberate absence of implicit `.env` loading, all three output formats, both accepted spellings of the server clients command, server health reporting, the login/session request sequence, challenge hashing, and actionable handling of non-JSON endpoints. Network tests replace `urllib.request.urlopen`; CLI tests replace `ServerApi`, so tests do not require a live UrBackup deployment.
 
 Run the repository checks with:
 
